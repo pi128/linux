@@ -1303,7 +1303,11 @@ static int iommufd_test_dev_check_cache(struct iommufd_ucmd *ucmd, u32 idev_id,
 	idev = iommufd_get_device(ucmd, idev_id);
 	if (IS_ERR(idev))
 		return PTR_ERR(idev);
-	mdev = container_of(idev->dev, struct mock_dev, dev);
+	if (!iommufd_selftest_is_mock_dev(idev->dev)) {
+		iommufd_put_object(ucmd->ictx, &idev->obj);
+		return -EINVAL;
+	}
+	mdev = to_mock_dev(idev->dev);
 
 	if (cache_id > MOCK_DEV_CACHE_ID_MAX || mdev->cache[cache_id] != cache)
 		rc = -EINVAL;
